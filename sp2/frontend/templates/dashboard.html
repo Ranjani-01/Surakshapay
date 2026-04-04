@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SurakshaPay – My Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--blue:#3B82F6;--purple:#8B5CF6;--green:#10B981;--red:#EF4444;--yellow:#F59E0B;--orange:#F97316;--dark:#0F172A;--card:#1E293B;--muted:#64748B;--border:#334155;--text:#F1F5F9}
+body{font-family:'DM Sans',sans-serif;background:var(--dark);color:var(--text);min-height:100vh}
+nav{display:flex;justify-content:space-between;align-items:center;padding:1rem 2rem;border-bottom:1px solid var(--border);background:rgba(15,23,42,.95);backdrop-filter:blur(10px);position:sticky;top:0;z-index:50}
+.logo{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;background:linear-gradient(135deg,var(--blue),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-right{display:flex;align-items:center;gap:1rem}
+.user-chip{background:var(--card);border:1px solid var(--border);padding:.4rem .9rem;border-radius:999px;font-size:.85rem;font-weight:600}
+.btn{padding:.5rem 1.1rem;border-radius:8px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:600;font-size:.88rem;transition:all .2s}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text)}
+.btn-ghost:hover{border-color:var(--blue);color:var(--blue)}
+.btn-primary{background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff}
+.btn-primary:hover{opacity:.9}
+.btn-danger{background:var(--red);color:#fff}
+.main{max-width:1200px;margin:0 auto;padding:2rem}
+.page-title{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;margin-bottom:.3rem}
+.page-sub{color:var(--muted);font-size:.9rem;margin-bottom:2rem}
+/* GRID */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem}
+.full{grid-column:1/-1}
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.5rem}
+.card-title{font-weight:700;font-size:1rem;margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
+/* POLICY */
+.policy-active{background:linear-gradient(135deg,rgba(59,130,246,.15),rgba(139,92,246,.15));border-color:rgba(59,130,246,.4)}
+.policy-status{display:inline-flex;align-items:center;gap:.4rem;padding:.3rem .8rem;border-radius:999px;font-size:.8rem;font-weight:700}
+.status-active{background:rgba(16,185,129,.15);color:var(--green);border:1px solid rgba(16,185,129,.3)}
+.status-expired{background:rgba(239,68,68,.1);color:var(--red)}
+.status-none{background:rgba(100,116,139,.1);color:var(--muted)}
+.policy-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1rem}
+.pol-stat{background:rgba(0,0,0,.2);border-radius:10px;padding:.9rem;text-align:center}
+.pol-stat-val{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;color:var(--blue)}
+.pol-stat-lbl{font-size:.75rem;color:var(--muted);margin-top:.2rem}
+/* PLANS */
+.plans-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.plan-opt{background:rgba(0,0,0,.2);border:1px solid var(--border);border-radius:12px;padding:1.2rem;cursor:pointer;transition:all .2s;text-align:center}
+.plan-opt:hover,.plan-opt.selected{border-color:var(--blue);background:rgba(59,130,246,.08)}
+.plan-opt h4{font-weight:700;margin-bottom:.3rem;font-size:.95rem}
+.plan-opt .price{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;color:var(--blue)}
+.plan-opt .price span{font-size:.8rem;font-weight:400;color:var(--muted)}
+.plan-discount{font-size:.75rem;color:var(--green);margin-top:.3rem;font-weight:600}
+.plan-triggers{display:flex;gap:.3rem;flex-wrap:wrap;justify-content:center;margin-top:.6rem}
+.trig-pill{background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.2);color:var(--blue);padding:.15rem .5rem;border-radius:999px;font-size:.7rem}
+/* RISK */
+.risk-bar-wrap{margin:.8rem 0}
+.risk-bar-label{display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:.4rem}
+.risk-bar{height:8px;border-radius:4px;background:var(--border);overflow:hidden}
+.risk-bar-fill{height:100%;border-radius:4px;transition:width .5s}
+/* CLAIMS */
+.claim-row{display:flex;align-items:center;justify-content:space-between;padding:.9rem 0;border-bottom:1px solid var(--border)}
+.claim-row:last-child{border:none}
+.claim-left{display:flex;align-items:center;gap:.8rem}
+.claim-icon{font-size:1.4rem}
+.claim-label{font-weight:600;font-size:.9rem}
+.claim-date{font-size:.78rem;color:var(--muted);margin-top:.1rem}
+.claim-badge{padding:.25rem .7rem;border-radius:999px;font-size:.75rem;font-weight:700}
+.badge-approved{background:rgba(16,185,129,.15);color:var(--green)}
+.badge-rejected{background:rgba(239,68,68,.1);color:var(--red)}
+.badge-pending{background:rgba(245,158,11,.1);color:var(--yellow)}
+.claim-payout{font-family:'Syne',sans-serif;font-weight:800;font-size:1rem;color:var(--green)}
+/* ALERTS */
+.alert-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1rem;display:flex;align-items:flex-start;gap:1rem;margin-bottom:.8rem}
+.alert-icon{font-size:1.6rem;flex-shrink:0}
+.alert-body h4{font-weight:700;font-size:.9rem}
+.alert-body p{font-size:.82rem;color:var(--muted);margin-top:.2rem}
+.alert-level{display:inline-block;padding:.2rem .6rem;border-radius:999px;font-size:.72rem;font-weight:700;margin-top:.4rem}
+.level-high{background:rgba(239,68,68,.15);color:var(--red)}
+.level-medium{background:rgba(245,158,11,.15);color:var(--yellow)}
+.level-critical{background:rgba(239,68,68,.3);color:var(--red);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+/* TRIGGER DEMO */
+.trigger-demo{background:rgba(0,0,0,.3);border-radius:12px;padding:1.2rem;margin-top:1rem}
+.slider-row{display:flex;align-items:center;gap:1rem;margin:.6rem 0}
+.slider-row label{font-size:.85rem;width:140px;color:#94A3B8;flex-shrink:0}
+.slider-row input[type=range]{flex:1}
+.slider-val{font-weight:700;font-size:.85rem;width:60px;text-align:right;color:var(--blue)}
+/* STAT CARDS */
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.2rem}
+.stat-label{font-size:.8rem;color:var(--muted);margin-bottom:.4rem}
+.stat-val{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800}
+/* PAYOUT REF */
+.payout-ref{font-family:monospace;font-size:.75rem;color:var(--muted);margin-top:.2rem}
+/* LOADING */
+.skeleton{background:linear-gradient(90deg,var(--border) 25%,rgba(100,116,139,.3) 50%,var(--border) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:6px;height:16px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.toast{position:fixed;bottom:2rem;right:2rem;background:var(--green);color:#fff;padding:1rem 1.5rem;border-radius:12px;font-weight:600;transform:translateY(100px);transition:transform .3s;z-index:999}
+.toast.show{transform:translateY(0)}
+.toast.err{background:var(--red)}
+.empty{text-align:center;padding:2rem;color:var(--muted);font-size:.9rem}
+@media(max-width:768px){.grid-2,.grid-3,.plans-row,.policy-grid{grid-template-columns:1fr}.main{padding:1rem}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo">⚡ SurakshaPay</div>
+  <div class="nav-right">
+    <div class="user-chip" id="userChip">Loading…</div>
+    <button class="btn btn-ghost" onclick="doLogout()">Logout</button>
+  </div>
+</nav>
+
+<div class="main">
+  <div class="page-title">My Protection Dashboard</div>
+  <div class="page-sub" id="pageSubtitle">Loading your policy…</div>
+
+  <!-- STAT CARDS -->
+  <div class="grid-3" style="margin-bottom:1.5rem">
+    <div class="stat-card">
+      <div class="stat-label">Total Payouts Received</div>
+      <div class="stat-val" id="s-payout" style="color:var(--green)">₹0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Approved Claims</div>
+      <div class="stat-val" id="s-claims" style="color:var(--blue)">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">AI Risk Score</div>
+      <div class="stat-val" id="s-risk" style="color:var(--yellow)">–</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <!-- POLICY -->
+    <div class="card" id="policyCard">
+      <div class="card-title">🛡️ Active Policy</div>
+      <div id="policyContent"><div class="skeleton" style="height:80px"></div></div>
+    </div>
+
+    <!-- AI RISK -->
+    <div class="card">
+      <div class="card-title">🤖 AI Risk Breakdown</div>
+      <div id="riskBreakdown"><div class="skeleton"></div></div>
+    </div>
+  </div>
+
+  <!-- PLANS -->
+  <div class="card" style="margin-bottom:1.5rem" id="plansSection">
+    <div class="card-title">📋 Available Plans <span style="font-size:.8rem;font-weight:400;color:var(--muted)">— AI-priced for your profile</span></div>
+    <div class="plans-row" id="plansContainer"><div class="skeleton" style="height:120px"></div></div>
+    <div style="margin-top:1rem;display:flex;gap:.8rem;flex-wrap:wrap">
+      <button class="btn btn-primary" onclick="subscribePlan()">🛡️ Activate Selected Plan</button>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <!-- CLAIMS -->
+    <div class="card">
+      <div class="card-title">💸 Recent Claims
+        <span id="claimCount" style="background:rgba(59,130,246,.15);color:var(--blue);padding:.15rem .5rem;border-radius:999px;font-size:.75rem;margin-left:.4rem">0</span>
+      </div>
+      <div id="claimsContent"><div class="skeleton"></div></div>
+    </div>
+
+    <!-- ALERTS -->
+    <div class="card">
+      <div class="card-title">🔮 3-Day AI Weather Forecast</div>
+      <div id="alertsContent"><div class="skeleton"></div></div>
+    </div>
+  </div>
+
+  <!-- TRIGGER DEMO -->
+  <div class="card" style="margin-top:1.5rem">
+    <div class="card-title">⚡ Simulate Parametric Trigger <span style="font-size:.78rem;font-weight:400;color:var(--muted)">— Demo: fire auto-claim</span></div>
+    <div class="trigger-demo">
+      <div class="slider-row">
+        <label>🌧️ Rainfall (mm/hr)</label>
+        <input type="range" id="sim-rain" min="0" max="80" value="0" oninput="updateSliders()">
+        <div class="slider-val" id="sv-rain">0</div>
+      </div>
+      <div class="slider-row">
+        <label>😷 AQI Level</label>
+        <input type="range" id="sim-aqi" min="0" max="500" value="0" oninput="updateSliders()">
+        <div class="slider-val" id="sv-aqi">0</div>
+      </div>
+      <div class="slider-row">
+        <label>🚫 Curfew Active</label>
+        <input type="range" id="sim-curfew" min="0" max="1" step="1" value="0" oninput="updateSliders()">
+        <div class="slider-val" id="sv-curfew">No</div>
+      </div>
+      <div id="triggerPreview" style="margin:.8rem 0;font-size:.85rem;color:var(--muted)">Adjust sliders to simulate a trigger event</div>
+      <button class="btn btn-danger" onclick="fireSimulation()">🔥 Fire Trigger & Auto-Claim</button>
+    </div>
+    <div id="simResult" style="margin-top:1rem"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let currentUser=null, currentPlans=[], selectedPlan='standard';
+
+const ICONS={'heavy_rain':'🌧️','flood':'🌊','high_aqi':'😷','curfew':'🚫','app_downtime':'📱'};
+const RISK_COLORS={Low:'#10B981',Medium:'#F59E0B',High:'#F97316','Very High':'#EF4444'};
+
+function toast(msg,isErr=false){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast'+(isErr?' err':'')+' show';
+  setTimeout(()=>t.className='toast',3500);
+}
+
+async function api(url,opts={}){
+  const r=await fetch(url,{headers:{'Content-Type':'application/json'},...opts});
+  return r;
+}
+
+async function init(){
+  const r=await api('/api/auth/me');
+  if(!r.ok){window.location.href='/';return}
+  const d=await r.json();
+  currentUser=d.user;
+  if(currentUser.is_admin){window.location.href='/admin';return}
+  document.getElementById('userChip').textContent='👤 '+currentUser.name;
+  document.getElementById('pageSubtitle').textContent=`${currentUser.city} · ${currentUser.zone} · ₹${currentUser.avg_daily_income}/day`;
+  await Promise.all([loadPolicy(), loadPlans(), loadClaims(), loadAlerts(), loadStats()]);
+}
+
+async function loadStats(){
+  const r=await api('/api/dashboard/summary');
+  if(!r.ok)return;
+  const d=await r.json();
+  document.getElementById('s-payout').textContent='₹'+d.stats.total_payout;
+  document.getElementById('s-claims').textContent=d.stats.approved_claims;
+}
+
+async function loadPolicy(){
+  const r=await api('/api/policy/active');
+  const d=await r.json();
+  const pol=d.policy;
+  const el=document.getElementById('policyContent');
+  if(!pol){
+    el.innerHTML=`<div style="text-align:center;padding:1.5rem;color:var(--muted)">
+      <div style="font-size:2rem;margin-bottom:.5rem">🔓</div>
+      <p>No active policy. Choose a plan below.</p></div>`;
+    document.getElementById('policyCard').style.borderColor='var(--border)';
+    return;
+  }
+  document.getElementById('policyCard').className='card policy-active';
+  const daysLeft=Math.max(0,Math.ceil((new Date(pol.end_date)-new Date())/(1000*60*60*24)));
+  el.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+      <h3 style="font-family:'Syne',sans-serif;font-size:1.2rem">${pol.plan_name}</h3>
+      <div class="policy-status status-active">● Active</div>
+    </div>
+    <div class="policy-grid">
+      <div class="pol-stat"><div class="pol-stat-val">₹${pol.premium}</div><div class="pol-stat-lbl">Weekly Premium</div></div>
+      <div class="pol-stat"><div class="pol-stat-val">₹${pol.coverage}</div><div class="pol-stat-lbl">Coverage Amount</div></div>
+      <div class="pol-stat"><div class="pol-stat-val">${daysLeft}d</div><div class="pol-stat-lbl">Days Remaining</div></div>
+    </div>
+    <div style="margin-top:.8rem;font-size:.8rem;color:var(--muted)">Valid: ${pol.start_date} → ${pol.end_date}</div>`;
+}
+
+async function loadPlans(){
+  const r=await api('/api/policy/plans');
+  if(!r.ok)return;
+  const d=await r.json();
+  currentPlans=d.plans;
+  const container=document.getElementById('plansContainer');
+  container.innerHTML='';
+  d.plans.forEach(p=>{
+    const disc=p.discounts.map(x=>`<div class="plan-discount">✅ ${x.reason} (–₹${x.amount})</div>`).join('');
+    const surcharge=p.surcharges.map(x=>`<div style="font-size:.74rem;color:var(--orange)">⚠️ ${x.reason} (+₹${x.amount})</div>`).join('');
+    const triggers=p.triggers.map(t=>`<span class="trig-pill">${ICONS[t]||''} ${t.replace('_',' ')}</span>`).join('');
+    const div=document.createElement('div');
+    div.className='plan-opt'+(p.plan_key==='standard'?' selected':'');
+    div.id='plan-'+p.plan_key;
+    div.onclick=()=>selectPlan(p.plan_key);
+    div.innerHTML=`<h4>${p.plan}</h4>
+      <div class="price">₹${Math.round(p.premium)}<span>/wk</span></div>
+      ${disc}${surcharge}
+      <div style="font-size:.78rem;color:var(--muted);margin-top:.4rem">Coverage: ₹${p.coverage}</div>
+      <div class="plan-triggers" style="margin-top:.6rem">${triggers}</div>`;
+    container.appendChild(div);
+  });
+  if(d.plans[0]) renderRiskBreakdown(d.plans[1]||d.plans[0]);
+  document.getElementById('s-risk').textContent=d.plans[0]?Math.round(d.plans[0].risk_score):'–';
+}
+
+function renderRiskBreakdown(plan){
+  const rb=plan.risk_breakdown;
+  if(!rb)return;
+  const col=RISK_COLORS[rb.level]||'var(--blue)';
+  document.getElementById('riskBreakdown').innerHTML=`
+    <div style="display:flex;align-items:center;gap:.8rem;margin-bottom:1rem">
+      <div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:${col}">${Math.round(rb.score)}</div>
+      <div><div style="font-weight:700;color:${col}">${rb.level} Risk</div>
+      <div style="font-size:.8rem;color:var(--muted)">${rb.in_monsoon?'⛈️ Monsoon season active':'☀️ Non-monsoon'}</div></div>
+    </div>
+    ${bar('City Risk',rb.city_component,50,'var(--blue)')}
+    ${bar('Zone Waterlog',rb.zone_component,15,'var(--purple)')}
+    ${bar('Work Hours',rb.hours_component,20,'var(--orange)')}
+    ${bar('Income Level',rb.income_component,15,'var(--green)')}
+    ${rb.monsoon_adj>0?`<div style="font-size:.8rem;color:var(--orange);margin-top:.5rem">⛈️ +${rb.monsoon_adj} pts monsoon surcharge</div>`:''}
+    ${rb.is_safe_zone?`<div style="font-size:.8rem;color:var(--green);margin-top:.3rem">✅ Safe waterlogging zone — ₹2 discount applied</div>`:''}`;
+}
+
+function bar(label, val, max, color){
+  const pct=Math.round(Math.min((val/max)*100,100));
+  return `<div class="risk-bar-wrap">
+    <div class="risk-bar-label"><span>${label}</span><span style="color:${color};font-weight:600">${val.toFixed(1)}</span></div>
+    <div class="risk-bar"><div class="risk-bar-fill" style="width:${pct}%;background:${color}"></div></div>
+  </div>`;
+}
+
+function selectPlan(key){
+  selectedPlan=key;
+  document.querySelectorAll('.plan-opt').forEach(el=>el.classList.remove('selected'));
+  const el=document.getElementById('plan-'+key);
+  if(el)el.classList.add('selected');
+  const plan=currentPlans.find(p=>p.plan_key===key);
+  if(plan)renderRiskBreakdown(plan);
+}
+
+async function subscribePlan(){
+  if(!selectedPlan)return;
+  const r=await api('/api/policy/subscribe',{method:'POST',body:JSON.stringify({plan:selectedPlan})});
+  const d=await r.json();
+  if(!r.ok){toast(d.error||'Failed',true);return}
+  toast(`✅ ${d.policy.plan_name} activated! ₹${d.policy.premium}/week`);
+  loadPolicy();
+}
+
+async function loadClaims(){
+  const r=await api('/api/claims/history');
+  if(!r.ok)return;
+  const d=await r.json();
+  const el=document.getElementById('claimsContent');
+  document.getElementById('claimCount').textContent=d.claims.length;
+  if(!d.claims.length){el.innerHTML='<div class="empty">🎉 No claims yet. You\'re safe!</div>';return}
+  el.innerHTML=d.claims.slice(0,5).map(c=>`
+    <div class="claim-row">
+      <div class="claim-left">
+        <div class="claim-icon">${ICONS[c.event_type]||'📋'}</div>
+        <div><div class="claim-label">${c.event_type.replace(/_/g,' ').replace(/\b\w/g,x=>x.toUpperCase())}</div>
+        <div class="claim-date">${c.created_at.split('T')[0]}</div>
+        ${c.payout_ref?`<div class="payout-ref">${c.payout_ref}</div>`:''}
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div class="claim-badge badge-${c.status}">${c.status}</div>
+        ${c.payout>0?`<div class="claim-payout">+₹${c.payout}</div>`:''}
+      </div>
+    </div>`).join('');
+}
+
+async function loadAlerts(){
+  const r=await api('/api/policy/alerts');
+  if(!r.ok)return;
+  const d=await r.json();
+  const el=document.getElementById('alertsContent');
+  if(!d.alerts.length){el.innerHTML='<div class="empty">✅ No weather risks in next 3 days</div>';return}
+  el.innerHTML=d.alerts.map(a=>`
+    <div class="alert-card">
+      <div class="alert-icon">${a.icon||'⚠️'}</div>
+      <div class="alert-body">
+        <h4>${a.type} — ${a.day_label||a.date}</h4>
+        <p>${a.action||'Stay covered.'}</p>
+        ${a.probability?`<div style="font-size:.78rem;color:var(--muted)">Probability: ${a.probability}% · Confidence: ${a.confidence||'?'}%</div>`:''}
+        ${a.income_at_risk?`<div style="font-size:.78rem;color:var(--red)">⚠️ Income at risk: ${a.income_at_risk}</div>`:''}
+        <div class="alert-level level-${(a.level||'medium').toLowerCase()}">${a.level}</div>
+      </div>
+    </div>`).join('');
+}
+
+function updateSliders(){
+  const rain=document.getElementById('sim-rain').value;
+  const aqi=document.getElementById('sim-aqi').value;
+  const curfew=document.getElementById('sim-curfew').value;
+  document.getElementById('sv-rain').textContent=rain;
+  document.getElementById('sv-aqi').textContent=aqi;
+  document.getElementById('sv-curfew').textContent=curfew==='1'?'YES':'No';
+  const triggers=[];
+  if(rain>=15) triggers.push(`🌧️ Heavy Rain (${rain} mm/hr)`);
+  if(rain>=40) triggers.push(`🌊 Flood (${rain} mm/hr)`);
+  if(aqi>=300) triggers.push(`😷 High AQI (${aqi})`);
+  if(curfew==='1') triggers.push('🚫 Curfew');
+  const prev=document.getElementById('triggerPreview');
+  if(triggers.length){
+    prev.innerHTML=`<span style="color:var(--red);font-weight:700">⚡ WILL TRIGGER:</span> ${triggers.join(' · ')}`;
+  } else {
+    prev.innerHTML=`<span style="color:var(--muted)">No triggers yet (Rain &gt;15, AQI &gt;300, or Curfew=Yes)</span>`;
+  }
+}
+
+async function fireSimulation(){
+  const city=currentUser?.city||'mumbai';
+  const body={city,
+    rainfall_mm_hr:parseFloat(document.getElementById('sim-rain').value),
+    aqi:parseFloat(document.getElementById('sim-aqi').value),
+    curfew:parseInt(document.getElementById('sim-curfew').value),
+  };
+  const r=await api('/api/triggers/simulate',{method:'POST',body:JSON.stringify(body)});
+  const d=await r.json();
+  const el=document.getElementById('simResult');
+  if(!d.triggered||!d.triggered.length){
+    el.innerHTML=`<div style="background:rgba(100,116,139,.1);border-radius:10px;padding:1rem;font-size:.88rem;color:var(--muted)">No triggers fired — thresholds not met.</div>`;
+    return;
+  }
+  const claims=d.claims_fired||[];
+  el.innerHTML=`<div style="background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.2);border-radius:12px;padding:1.2rem">
+    <div style="font-weight:700;color:var(--green);margin-bottom:.8rem">✅ ${d.triggered.length} trigger(s) fired!</div>
+    ${d.triggered.map(t=>`<div style="font-size:.85rem;margin:.3rem 0">⚡ ${t.label} — ${t.lost_hours}h income covered</div>`).join('')}
+    ${claims.length?`<div style="margin-top:.8rem;border-top:1px solid rgba(255,255,255,.1);padding-top:.8rem">
+      ${claims.map(c=>`<div style="display:flex;justify-content:space-between;font-size:.85rem;margin:.3rem 0">
+        <span>${c.user_name||'You'} — ${c.label||c.event_type}</span>
+        <span style="color:${c.status==='approved'?'var(--green)':'var(--red)'};font-weight:700">
+          ${c.status==='approved'?'+₹'+c.payout+' 💸':c.status.toUpperCase()}
+        </span></div>
+        ${c.payout_ref?`<div style="font-family:monospace;font-size:.7rem;color:var(--muted)">${c.payout_ref}</div>`:''}`).join('')}
+    </div>`:''}
+  </div>`;
+  toast(`${claims.filter(c=>c.status==='approved').length} claim(s) auto-processed!`);
+  setTimeout(()=>{loadClaims();loadStats();},500);
+}
+
+async function doLogout(){
+  await api('/api/auth/logout',{method:'POST'});
+  window.location.href='/';
+}
+
+init();
+</script>
+</body>
+</html>
